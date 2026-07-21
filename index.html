@@ -139,17 +139,25 @@ h1,h2{ margin:0; font-family:'Baloo 2', sans-serif; }
 .env .flap{ position:absolute; top:0; left:0; right:0; height:58%; background:linear-gradient(180deg,#fff,#ffe1ec); clip-path:polygon(0 0,100% 0,50% 92%); border-bottom:1px solid var(--line); }
 .env .heart{ position:absolute; left:50%; top:52%; translate:-50% -50%; font-size:20px; color:var(--pink); }
 
-/* ---------- photo scenes ---------- */
-.photo-row{ display:flex; gap:12px; margin-bottom:6px; }
+/* ---------- photo scenes (auto-slide carousel) ---------- */
 .polaroid{
-  background:#fff; padding:8px 8px 26px; border-radius:4px; width:130px;
+  background:#fff; padding:8px 8px 26px; border-radius:4px; width:220px;
   box-shadow:0 16px 28px -14px rgba(43,45,66,.4);
+  margin:0 auto;
 }
-.polaroid.solo{ width:190px; }
-.polaroid:nth-child(1){ transform:rotate(-4deg); }
-.polaroid:nth-child(2){ transform:rotate(3deg); }
-.polaroid .ph{ width:100%; aspect-ratio:1/1; background:linear-gradient(135deg,var(--pink),#c9a6ff); overflow:hidden; border-radius:2px; }
-.polaroid .ph img{ width:100%; height:100%; object-fit:cover; display:block; }
+.polaroid.solo{ width:230px; }
+.polaroid .ph{ position:relative; width:100%; aspect-ratio:1/1; background:linear-gradient(135deg,var(--pink),#c9a6ff); overflow:hidden; border-radius:2px; }
+.polaroid .ph .slide{
+  position:absolute; inset:0; opacity:0; transition:opacity .7s var(--ease), transform .7s var(--ease);
+  transform:scale(1.04);
+  display:flex; align-items:center; justify-content:center;
+}
+.polaroid .ph .slide.active{ opacity:1; transform:scale(1); }
+.polaroid .ph .slide img{ width:100%; height:100%; object-fit:cover; display:block; }
+.polaroid .ph .slide .fallback{ width:100%; height:100%; }
+.dots{ display:flex; gap:6px; justify-content:center; margin-top:10px; }
+.dots span{ width:6px; height:6px; border-radius:50%; background:rgba(43,45,66,.2); transition:background .3s ease, transform .3s ease; }
+.dots span.active{ background:var(--pink-deep); transform:scale(1.2); }
 
 /* ---------- letter ---------- */
 .letter-card{
@@ -233,12 +241,23 @@ const CONFIG = {
     text: "okii inii buat kamu sayangg, aku buatin sesuatu untuk hari ulang tahunmu. dibaca pelan-pelan ajaa yaa sayangkuu 🎂",
     button: "oke <3"
   },
+  // isi berapa pun jumlah foto, otomatis geser sendiri tiap beberapa detik
   fotoPertama: [
-    { img:"", caption:"" },
-    { img:"", caption:"" }
+    { img:"1.jpeg" },
+    { img:"2.jpeg" },
+    { img:"3.jpeg" },
+    { img:"4.jpeg" },
+    { img:"5.jpeg" }
   ],
   captionFotoPertama: "setiap tahun, sayang makin bijak, makin baik hati sama semua orang, dan makin luar biasa. happy birthday, my love 🤍",
-  fotoKedua: { img:"", caption:"" },
+
+  fotoKedua: [
+    { img:"2.jpeg" },
+    { img:"4.jpeg" },
+    { img:"5.jpeg" },
+    { img:"1.jpeg" },
+    { img:"3.jpeg" }
+  ],
   captionFotoKedua: "aku selalu sayang ke sayang setiap harinya dan akan terus bertambah, aku nggak akan pernah bosen sama sayang 🥹",
 
   suratHeader: "Happy Birthday, Sayangg 🎉",
@@ -305,6 +324,7 @@ const CONFIG = {
   function next(){ step++; setProgress(step); render(); }
 
   function render(){
+    stopCarousel();
     if(step === 0) return renderScene1();
     if(step === 1) return renderScene2();
     if(step === 2) return renderScene3();
@@ -353,28 +373,60 @@ const CONFIG = {
     `, ()=>{ document.getElementById('btn3').onclick = next; });
   }
 
-  function photoBlock(p, solo){
-    const inner = p.img ? `<img src="${p.img}" alt="">` : '';
-    return `<div class="polaroid ${solo?'solo':''}"><div class="ph">${inner}</div></div>`;
+  const fallbackGradients = ['linear-gradient(135deg,var(--pink),#c9a6ff)','linear-gradient(135deg,#c9a6ff,#ffb199)','linear-gradient(135deg,#ffb199,var(--pink-deep))'];
+
+  function carouselMarkup(photos, solo){
+    const slides = photos.map((p,i)=>`
+      <div class="slide ${i===0?'active':''}" data-i="${i}">
+        ${p.img ? `<img src="${p.img}" alt="">` : `<div class="fallback" style="background:${fallbackGradients[i % fallbackGradients.length]}"></div>`}
+      </div>
+    `).join('');
+    const dots = photos.map((_,i)=>`<span class="${i===0?'active':''}"></span>`).join('');
+    return `
+      <div class="polaroid ${solo?'solo':''}">
+        <div class="ph">${slides}</div>
+      </div>
+      <div class="dots">${dots}</div>
+    `;
+  }
+
+  let carouselTimer = null;
+  function stopCarousel(){ if(carouselTimer){ clearInterval(carouselTimer); carouselTimer = null; } }
+  function startCarousel(count){
+    let idx = 0;
+    stopCarousel();
+    if(count <= 1) return;
+    carouselTimer = setInterval(()=>{
+      idx = (idx + 1) % count;
+      document.querySelectorAll('.slide').forEach(s=> s.classList.toggle('active', Number(s.dataset.i) === idx));
+      document.querySelectorAll('.dots span').forEach((d,i)=> d.classList.toggle('active', i === idx));
+    }, 2200);
   }
 
   function renderPhoto1(){
-    const [a,b] = CONFIG.fotoPertama;
+    stopCarousel();
     transitionTo(`
       <div class="eyebrow">kilas balik</div>
-      <div class="photo-row">${photoBlock(a)}${photoBlock(b)}</div>
+      ${carouselMarkup(CONFIG.fotoPertama)}
       <p class="bodytext" style="font-weight:600; color:var(--ink);">${CONFIG.captionFotoPertama}</p>
       <button class="tapbtn" id="btn4">lanjut ♡</button>
-    `, ()=>{ document.getElementById('btn4').onclick = next; });
+    `, ()=>{
+      document.getElementById('btn4').onclick = next;
+      startCarousel(CONFIG.fotoPertama.length);
+    });
   }
 
   function renderPhoto2(){
+    stopCarousel();
     transitionTo(`
       <div class="eyebrow">momen kita</div>
-      <div class="photo-row">${photoBlock(CONFIG.fotoKedua, true)}</div>
+      ${carouselMarkup(CONFIG.fotoKedua, true)}
       <p class="bodytext" style="font-weight:600; color:var(--ink);">${CONFIG.captionFotoKedua}</p>
       <button class="tapbtn" id="btn5">baca surat ♡</button>
-    `, ()=>{ document.getElementById('btn5').onclick = next; });
+    `, ()=>{
+      document.getElementById('btn5').onclick = next;
+      startCarousel(CONFIG.fotoKedua.length);
+    });
   }
 
   // ---------- surat: reveal progresif ----------
