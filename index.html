@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday — Untuk Kamu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   Ganti semua teks & foto lewat CONFIG di bagian <script> paling bawah
+   ============================================================ */
+
+:root{
+  --ink:#2b2d42;
+  --ink-soft:#565a77;
+  --pink:#ff6fa5;
+  --pink-deep:#e0487a;
+  --pink-pale:#ffe1ec;
+  --card:#fffaf9;
+  --line:rgba(43,45,66,.1);
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{ box-sizing:border-box; }
+html,body{ height:100%; }
+body{
+  margin:0;
+  font-family:'Quicksand', sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#ffd6e8 0%, #ffe4ef 35%, #e7e6ff 70%, #d9e3ff 100%);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  height:100dvh;
+}
+@media (prefers-reduced-motion:reduce){ *{ animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+
+h1,h2{ margin:0; font-family:'Baloo 2', sans-serif; }
+
+/* ---------- floating decor ---------- */
+#decor{ position:fixed; inset:0; pointer-events:none; z-index:1; overflow:hidden; }
+.deco{
+  position:absolute; font-size:26px; opacity:.85;
+  animation:drift 6s ease-in-out infinite;
+  filter:drop-shadow(0 6px 10px rgba(43,45,66,.12));
+}
+@keyframes drift{
+  0%,100%{ transform:translateY(0) rotate(-4deg); }
+  50%{ transform:translateY(-16px) rotate(5deg); }
+}
+
+/* ---------- watermark ---------- */
+#watermark{
+  position:fixed; right:16px; bottom:14px; z-index:50;
+  display:flex; align-items:center; gap:6px;
+  font-size:11px; color:var(--ink-soft); opacity:.75;
+}
+#watermark span.emoji{ font-size:16px; }
+
+/* ---------- stage ---------- */
+#stage{
+  position:relative; z-index:5;
+  height:100dvh; width:100%;
+  display:flex; align-items:center; justify-content:center;
+  padding:24px;
+}
+
+#card{
+  width:100%; max-width:420px;
+  display:flex; flex-direction:column; align-items:center;
+  text-align:center;
+  opacity:0; transform:translateY(18px) scale(.98);
+  animation:cardIn .6s var(--ease) forwards;
+}
+@keyframes cardIn{ to{ opacity:1; transform:translateY(0) scale(1); } }
+#card.leaving{ animation:cardOut .35s var(--ease) forwards; }
+@keyframes cardOut{ to{ opacity:0; transform:translateY(-14px) scale(.97); } }
+
+.eyebrow{
+  font-size:11px; letter-spacing:.22em; text-transform:uppercase;
+  color:var(--pink-deep); font-weight:700; margin-bottom:10px;
+}
+
+.headline{
+  font-size:clamp(24px,6.4vw,34px); font-weight:700; line-height:1.15;
+  color:var(--ink);
+}
+.kaomoji{ margin-top:10px; font-size:20px; color:var(--ink-soft); }
+
+.bodytext{
+  margin-top:16px; font-size:15.5px; line-height:1.75; color:var(--ink-soft);
+  max-width:34ch; font-weight:500;
+}
+
+.tapbtn{
+  margin-top:30px; border:none; cursor:pointer;
+  background:var(--ink); color:#fffaf9;
+  font-family:'Quicksand',sans-serif; font-weight:700; font-size:14.5px;
+  padding:13px 30px; border-radius:999px;
+  box-shadow:0 12px 24px -10px rgba(43,45,66,.5);
+  transition:transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.tapbtn:hover{ transform:translateY(-2px); box-shadow:0 16px 28px -10px rgba(43,45,66,.55); }
+.tapbtn:active{ transform:translateY(0) scale(.97); }
+
+.tap-hint{
+  margin-top:10px; font-size:11px; letter-spacing:.06em; color:var(--ink-soft); opacity:.7;
+}
+
+/* ---------- blob character ---------- */
+.blob-wrap{ height:150px; display:flex; align-items:flex-end; justify-content:center; gap:10px; margin-bottom:6px; }
+.blob{
+  width:96px; height:88px; background:#fff; border-radius:50% 50% 46% 46% / 60% 60% 40% 40%;
+  position:relative; box-shadow:0 14px 26px -14px rgba(43,45,66,.35);
+  animation:blobIdle 2.6s ease-in-out infinite;
+}
+@keyframes blobIdle{ 0%,100%{ transform:translateY(0) rotate(-2deg);} 50%{ transform:translateY(-6px) rotate(2deg);} }
+.blob::before, .blob::after{ content:''; position:absolute; top:36px; width:7px; height:9px; background:var(--ink); border-radius:50%; }
+.blob::before{ left:28px; }
+.blob::after{ right:28px; }
+.blob .cheek{ position:absolute; top:48px; width:12px; height:7px; background:var(--pink); border-radius:50%; opacity:.55; }
+.blob .cheek.l{ left:16px; } .blob .cheek.r{ right:16px; }
+.blob .mouth{ position:absolute; top:52px; left:50%; translate:-50% 0; width:14px; height:6px; border-bottom:3px solid var(--ink); border-radius:0 0 10px 10px; }
+
+.mini-cake{ width:46px; }
+.mini-cake .top{ width:46px; height:14px; background:var(--pink); border-radius:6px 6px 0 0; position:relative; }
+.mini-cake .top::before{ content:''; position:absolute; left:50%; translate:-50% 0; bottom:100%; width:3px; height:16px; background:#e8c765; }
+.mini-cake .top::after{ content:''; position:absolute; left:50%; translate:-50% 0; bottom:calc(100% + 15px); width:8px; height:12px; background:radial-gradient(circle at 50% 30%,#fff2b8,#f2a541 60%,var(--pink-deep) 100%); border-radius:50% 50% 50% 50% / 65% 65% 35% 35%; animation:flick 1.4s ease-in-out infinite; }
+@keyframes flick{ 0%,100%{ transform:scaleY(1) rotate(-2deg);} 50%{ transform:scaleY(1.08) rotate(3deg);} }
+.mini-cake .body{ width:46px; height:34px; background:var(--card); border:2px solid var(--line); border-radius:0 0 8px 8px; }
+
+/* ---------- envelope ---------- */
+.env-wrap{ height:150px; display:flex; align-items:center; justify-content:center; margin-bottom:4px; }
+.env{ position:relative; width:150px; height:104px; animation:envFloat 3s ease-in-out infinite; }
+@keyframes envFloat{ 0%,100%{ transform:translateY(0) rotate(-2deg);} 50%{ transform:translateY(-8px) rotate(2deg);} }
+.env .body{ position:absolute; inset:0; background:linear-gradient(180deg,#fff,#ffeef3); border:1px solid var(--line); border-radius:6px; box-shadow:0 14px 26px -14px rgba(43,45,66,.35); }
+.env .flap{ position:absolute; top:0; left:0; right:0; height:58%; background:linear-gradient(180deg,#fff,#ffe1ec); clip-path:polygon(0 0,100% 0,50% 92%); border-bottom:1px solid var(--line); }
+.env .heart{ position:absolute; left:50%; top:52%; translate:-50% -50%; font-size:20px; color:var(--pink); }
+
+/* ---------- photo scenes ---------- */
+.photo-row{ display:flex; gap:12px; margin-bottom:6px; }
+.polaroid{
+  background:#fff; padding:8px 8px 26px; border-radius:4px; width:130px;
+  box-shadow:0 16px 28px -14px rgba(43,45,66,.4);
+}
+.polaroid.solo{ width:190px; }
+.polaroid:nth-child(1){ transform:rotate(-4deg); }
+.polaroid:nth-child(2){ transform:rotate(3deg); }
+.polaroid .ph{ width:100%; aspect-ratio:1/1; background:linear-gradient(135deg,var(--pink),#c9a6ff); overflow:hidden; border-radius:2px; }
+.polaroid .ph img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+/* ---------- letter ---------- */
+.letter-card{
+  width:100%; background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:22px 20px; box-shadow:0 20px 40px -22px rgba(43,45,66,.35);
+  max-height:52vh; overflow-y:auto; text-align:left;
+}
+.letter-card::-webkit-scrollbar{ width:5px; }
+.letter-card::-webkit-scrollbar-thumb{ background:var(--pink-pale); border-radius:10px; }
+.letter-header{ font-size:15px; font-weight:700; text-align:center; color:var(--ink); margin-bottom:14px; }
+.letter-p{
+  border-left:3px solid var(--pink); padding-left:12px; margin:0 0 14px;
+  font-size:14.5px; line-height:1.75; color:var(--ink-soft);
+  opacity:0; translate:0 8px; animation:pIn .55s var(--ease) forwards;
+}
+@keyframes pIn{ to{ opacity:1; translate:0 0; } }
+
+/* ---------- candle ---------- */
+.cake-wrap{ position:relative; width:190px; margin:6px auto 0; }
+.flame{
+  width:10px; height:22px; margin:0 auto;
+  background:radial-gradient(circle at 50% 30%,#fff2b8,#f2a541 55%,var(--pink-deep) 100%);
+  border-radius:50% 50% 50% 50% / 65% 65% 35% 35%;
+  filter:drop-shadow(0 0 10px rgba(242,165,65,.7));
+  transform-origin:bottom center; animation:flick 1.5s ease-in-out infinite; cursor:pointer;
+  transition:opacity .5s ease, transform .5s ease;
+}
+.flame.out{ opacity:0; transform:scaleY(0) translateY(6px); animation:none; }
+.wick{ width:2px; height:12px; background:#5b4636; margin:0 auto; }
+.candlestick{ width:7px; height:34px; margin:0 auto; background:repeating-linear-gradient(180deg,var(--pink),var(--pink) 6px,var(--pink-deep) 6px,var(--pink-deep) 12px); border-radius:2px; }
+.cake-body{
+  margin-top:-2px; width:190px; height:94px; background:linear-gradient(180deg,#fff,#ffeef3);
+  border:1px solid var(--line); border-radius:8px 8px 24px 24px; position:relative;
+  box-shadow:0 24px 44px -24px rgba(43,45,66,.4);
+}
+.cake-body::before{ content:''; position:absolute; top:0; left:0; right:0; height:15px; background:repeating-linear-gradient(90deg,var(--pink) 0 10px,var(--pink-deep) 10px 20px); border-radius:8px 8px 0 0; }
+.smoke{ position:absolute; left:50%; top:-90px; width:3px; height:3px; border-radius:50%; background:rgba(43,45,66,.4); opacity:0; pointer-events:none; }
+
+.wish-reveal{ margin-top:22px; font-size:15px; line-height:1.7; color:var(--pink-deep); font-weight:600; opacity:0; translate:0 8px; transition:opacity .8s var(--ease), translate .8s var(--ease); max-width:34ch; }
+.wish-reveal.show{ opacity:1; translate:0 0; }
+
+.progress{
+  position:fixed; top:0; left:0; right:0; z-index:60; display:flex; gap:5px; padding:12px 16px;
+}
+.progress i{ flex:1; height:3px; border-radius:2px; background:rgba(43,45,66,.15); overflow:hidden; }
+.progress i b{ display:block; height:100%; width:0%; background:var(--ink); transition:width .3s ease; }
+
+</style>
+</head>
+<body>
+
+<div id="decor"></div>
+<div class="progress" id="progress"></div>
+<div id="watermark"><span class="emoji">🐾</span><span id="wmText">dari seseorang yang sayang kamu</span></div>
+
+<div id="stage">
+  <div id="card"></div>
+</div>
+
+<script id="config">
+/* ============================================================
+   ISI DI SINI — semua teks, nama, dan foto gampang diganti
+   ============================================================ */
+const CONFIG = {
+  namaPenerima: "Sayang",
+  namaPengirim: "Aku",
+  wmText: "dari seseorang yang sayang kamu",
+
+  scene1: {
+    headline: "Happy birthdayy gantengkuu sayangg!!",
+    kaomoji: "(｡´ ᵕ `｡)",
+    sub: "masih ada lagi yang nunggu... ketuk untuk lanjut ✨",
+    button: "ketuk <3"
+  },
+  scene2: {
+    headline: "",
+    text: "sayang udah berusaha lebih baik untuk setiap tahunnya yaa. sayangku keren sekaliii, happy birthday sayangg",
+    button: "buka <3"
+  },
+  scene3: {
+    text: "okii inii buat kamu sayangg, aku buatin sesuatu untuk hari ulang tahunmu. dibaca pelan-pelan ajaa yaa sayangkuu 🎂",
+    button: "oke <3"
+  },
+  fotoPertama: [
+    { img:"", caption:"" },
+    { img:"", caption:"" }
+  ],
+  captionFotoPertama: "setiap tahun, sayang makin bijak, makin baik hati sama semua orang, dan makin luar biasa. happy birthday, my love 🤍",
+  fotoKedua: { img:"", caption:"" },
+  captionFotoKedua: "aku selalu sayang ke sayang setiap harinya dan akan terus bertambah, aku nggak akan pernah bosen sama sayang 🥹",
+
+  suratHeader: "Happy Birthday, Sayangg 🎉",
+  suratParagraf: [
+    "it's your special day, sayang 💐 wish you all the best.",
+    "makasih ya sayang udah lahir ke dunia ini dan jadi pasanganku.",
+    "semoga bertumbuh jadi versi diri yang lebih baik setiap harinya, sayangku, cintaku.",
+    "panjang umur dan sehat selalu yaa, biar kita bisa terus bareng 🥺💗",
+    "harapan aku di hari ulang tahunmu, apapun yang kamu minta, cari, dan harapkan — semoga satu per satu terwujud, hari ini dan seterusnya.",
+    "aku akan selalu bangga dan support kamu, atas semua proses yang udah kamu lewati. kamu hebat, berharga, dan kuat setiap harinya.",
+    "aku akan selalu ada buat kamu, di setiap proses, di setiap hari. aku selalu sayang kamu 💗"
+  ],
+  suratSign: "— dari pacarmu yang sayang kamu",
+
+  permohonanLilin: "Semoga tahun ini kita makin banyak tertawa bareng dan makin yakin satu sama lain. Selamat ulang tahun, sayang.",
+
+  closingScript: "Selamat Ulang Tahun",
+  closingLine: "Terima kasih sudah jadi rumah paling nyaman yang pernah aku tahu. Aku akan selalu memilihmu, hari ini dan seterusnya.",
+  closingSign: "dengan sayang,"
+};
+</script>
+
+<script>
+(function(){
+  document.getElementById('wmText').textContent = CONFIG.wmText;
+
+  // ---------- floating decor ----------
+  const decorLayer = document.getElementById('decor');
+  const glyphs = ['🧸','🎀','💗','🌸'];
+  const positions = Array.from({length:16}).map(()=>({
+    left: Math.random()*94, top: Math.random()*92,
+    glyph: glyphs[Math.floor(Math.random()*glyphs.length)],
+    delay: Math.random()*4, size: 18 + Math.random()*14
+  }));
+  decorLayer.innerHTML = positions.map(p=>`
+    <span class="deco" style="left:${p.left}%; top:${p.top}%; font-size:${p.size}px; animation-delay:${p.delay}s;">${p.glyph}</span>
+  `).join('');
+
+  // ---------- progress bar ----------
+  const TOTAL_STEPS = 8; // scene1,2,3, foto1, foto2, surat, candle, closing
+  const progress = document.getElementById('progress');
+  progress.innerHTML = Array.from({length:TOTAL_STEPS}).map(()=>'<i><b></b></i>').join('');
+  function setProgress(n){
+    [...progress.children].forEach((el,i)=>{
+      el.firstElementChild.style.width = i < n ? '100%' : '0%';
+    });
+  }
+
+  const card = document.getElementById('card');
+  let step = 0;
+
+  function transitionTo(html, after){
+    card.classList.add('leaving');
+    setTimeout(()=>{
+      card.innerHTML = html;
+      card.classList.remove('leaving');
+      card.style.animation = 'none';
+      void card.offsetWidth;
+      card.style.animation = '';
+      if(after) after();
+    }, 320);
+  }
+
+  function next(){ step++; setProgress(step); render(); }
+
+  function render(){
+    if(step === 0) return renderScene1();
+    if(step === 1) return renderScene2();
+    if(step === 2) return renderScene3();
+    if(step === 3) return renderPhoto1();
+    if(step === 4) return renderPhoto2();
+    if(step === 5) return renderLetter();
+    if(step === 6) return renderCandle();
+    return renderClosing();
+  }
+
+  function renderScene1(){
+    transitionTo(`
+      <div class="eyebrow">satu hari istimewa</div>
+      <div class="blob-wrap">
+        <div class="blob"><span class="cheek l"></span><span class="cheek r"></span><span class="mouth"></span></div>
+        <div class="mini-cake"><div class="top"></div><div class="body"></div></div>
+      </div>
+      <h1 class="headline">${CONFIG.scene1.headline}</h1>
+      <div class="kaomoji">${CONFIG.scene1.kaomoji}</div>
+      <p class="bodytext">${CONFIG.scene1.sub}</p>
+      <button class="tapbtn" id="btn1">${CONFIG.scene1.button}</button>
+    `, ()=>{
+      document.getElementById('btn1').onclick = next;
+    });
+  }
+
+  function renderScene2(){
+    transitionTo(`
+      <div class="eyebrow">untuk ${CONFIG.namaPenerima}</div>
+      <div class="blob-wrap">
+        <div class="blob"><span class="cheek l"></span><span class="cheek r"></span><span class="mouth"></span></div>
+      </div>
+      <p class="bodytext" style="font-size:16.5px; color:var(--ink); font-weight:600;">${CONFIG.scene2.text}</p>
+      <button class="tapbtn" id="btn2">${CONFIG.scene2.button}</button>
+    `, ()=>{ document.getElementById('btn2').onclick = next; });
+  }
+
+  function renderScene3(){
+    transitionTo(`
+      <div class="eyebrow">sebuah surat kecil</div>
+      <div class="env-wrap">
+        <div class="env"><div class="body"></div><div class="flap"></div><span class="heart">💌</span></div>
+      </div>
+      <p class="bodytext">${CONFIG.scene3.text}</p>
+      <button class="tapbtn" id="btn3">${CONFIG.scene3.button}</button>
+    `, ()=>{ document.getElementById('btn3').onclick = next; });
+  }
+
+  function photoBlock(p, solo){
+    const inner = p.img ? `<img src="${p.img}" alt="">` : '';
+    return `<div class="polaroid ${solo?'solo':''}"><div class="ph">${inner}</div></div>`;
+  }
+
+  function renderPhoto1(){
+    const [a,b] = CONFIG.fotoPertama;
+    transitionTo(`
+      <div class="eyebrow">kilas balik</div>
+      <div class="photo-row">${photoBlock(a)}${photoBlock(b)}</div>
+      <p class="bodytext" style="font-weight:600; color:var(--ink);">${CONFIG.captionFotoPertama}</p>
+      <button class="tapbtn" id="btn4">lanjut ♡</button>
+    `, ()=>{ document.getElementById('btn4').onclick = next; });
+  }
+
+  function renderPhoto2(){
+    transitionTo(`
+      <div class="eyebrow">momen kita</div>
+      <div class="photo-row">${photoBlock(CONFIG.fotoKedua, true)}</div>
+      <p class="bodytext" style="font-weight:600; color:var(--ink);">${CONFIG.captionFotoKedua}</p>
+      <button class="tapbtn" id="btn5">baca surat ♡</button>
+    `, ()=>{ document.getElementById('btn5').onclick = next; });
+  }
+
+  // ---------- surat: reveal progresif ----------
+  let letterIndex = 0;
+  function renderLetter(){
+    letterIndex = 0;
+    transitionTo(`
+      <div class="letter-card" id="letterCard">
+        <div class="letter-header">${CONFIG.suratHeader}</div>
+        <div id="letterBody"></div>
+      </div>
+      <button class="tapbtn" id="btnLetter">lanjut baca ♡</button>
+      <div class="tap-hint" id="letterHint">ketuk untuk baca lebih lanjut</div>
+    `, ()=>{
+      appendParagraph();
+      document.getElementById('btnLetter').onclick = ()=>{
+        if(letterIndex < CONFIG.suratParagraf.length){
+          appendParagraph();
+        } else {
+          next();
+        }
+      };
+    });
+  }
+  function appendParagraph(){
+    const body = document.getElementById('letterBody');
+    if(!body) return;
+    if(letterIndex < CONFIG.suratParagraf.length){
+      const p = document.createElement('p');
+      p.className = 'letter-p';
+      p.textContent = CONFIG.suratParagraf[letterIndex];
+      body.appendChild(p);
+      letterIndex++;
+      const lc = document.getElementById('letterCard');
+      lc.scrollTo({ top: lc.scrollHeight, behavior:'smooth' });
+      const btn = document.getElementById('btnLetter');
+      const hint = document.getElementById('letterHint');
+      if(letterIndex >= CONFIG.suratParagraf.length){
+        const sign = document.createElement('p');
+        sign.className = 'letter-p';
+        sign.style.borderLeftColor = 'transparent';
+        sign.style.fontStyle = 'italic';
+        sign.textContent = CONFIG.suratSign;
+        body.appendChild(sign);
+        if(btn) btn.textContent = 'lanjut ke lilin 🕯️';
+        if(hint) hint.textContent = '';
+        lc.scrollTo({ top: lc.scrollHeight, behavior:'smooth' });
+      }
+    }
+  }
+
+  // ---------- candle ----------
+  function renderCandle(){
+    transitionTo(`
+      <div class="eyebrow">satu permintaan</div>
+      <h2 class="headline" style="font-size:24px;">Tiup lilinnya, yuk</h2>
+      <p class="bodytext">sentuh apinya, lalu buat satu permohonan</p>
+      <div class="cake-wrap">
+        <div class="smoke" id="smoke"></div>
+        <div class="flame" id="flame"></div>
+        <div class="wick"></div>
+        <div class="candlestick"></div>
+        <div class="cake-body"></div>
+      </div>
+      <p class="wish-reveal" id="wishText">${CONFIG.permohonanLilin}</p>
+      <button class="tapbtn" id="btnCandle" style="display:none;">lanjut ♡</button>
+    `, ()=>{
+      const flame = document.getElementById('flame');
+      const smoke = document.getElementById('smoke');
+      const wishText = document.getElementById('wishText');
+      const btnCandle = document.getElementById('btnCandle');
+      let blown = false;
+      function blow(){
+        if(blown) return;
+        blown = true;
+        flame.classList.add('out');
+        smoke.style.transition = 'opacity 1.4s ease, transform 1.4s ease';
+        smoke.style.opacity = '1';
+        smoke.style.transform = 'translate(-50%,-40px) scale(3)';
+        setTimeout(()=>{ smoke.style.opacity='0'; }, 1200);
+        wishText.classList.add('show');
+        btnCandle.style.display = 'inline-block';
+      }
+      flame.addEventListener('click', blow);
+      flame.addEventListener('touchstart', e=>{ e.preventDefault(); blow(); }, {passive:false});
+      btnCandle.addEventListener('click', next);
+    });
+  }
+
+  function renderClosing(){
+    transitionTo(`
+      <div class="eyebrow">penutup</div>
+      <h1 class="headline" style="font-size:clamp(30px,7vw,42px);">${CONFIG.closingScript}</h1>
+      <p class="bodytext" style="font-size:16px;">${CONFIG.closingLine}</p>
+      <div class="bodytext" style="margin-top:20px; font-weight:700; color:var(--ink);">${CONFIG.closingSign} ${CONFIG.namaPengirim}</div>
+      <button class="tapbtn" id="btnReplay">ulangi dari awal ↺</button>
+    `, ()=>{
+      document.getElementById('btnReplay').onclick = ()=>{
+        step = 0; setProgress(0); render();
+      };
+    });
+  }
+
+  setProgress(0);
+  render();
+})();
+</script>
+</body>
+</html>
